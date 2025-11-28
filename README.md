@@ -41,4 +41,4 @@ If no features, fixes, or breaking changes are provided, the body becomes `_No u
 - Lint: `npm run lint`
 - Tests (compile): `npm run compile-tests`
 - Package: `npm run package`
-- VS Code extension package: `NODE_OPTIONS='' vsce package --no-yarn`
+- VS Code extension package: `NODE_OPTIONS='' vsce package`
