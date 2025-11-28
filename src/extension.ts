@@ -31,7 +31,9 @@ export function activate(context: vscode.ExtensionContext) {
           placeHolder: "1.2.3",
           ignoreFocusOut: true,
           validateInput: (value) => {
-            if (!value.trim()) return "Version is required.";
+            if (!value.trim()) {
+              return "Version is required.";
+            }
             return null;
           },
         });
