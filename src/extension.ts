@@ -54,51 +54,81 @@ export function activate(context: vscode.ExtensionContext) {
           }
         );
 
-        // 2.3 Features (multi-line)
-        const featuresRaw = await vscode.window.showInputBox({
-          title: "Features",
-          prompt:
-            "List new features (one per line). Leave empty if there are no new features.",
-          placeHolder: "Feature 1\nFeature 2\nFeature 3",
-          ignoreFocusOut: true,
-          value: "",
-        });
+        // 2.3 Collect list-style inputs
+        const toBullets = (items?: string[]) =>
+          items?.map((line) => `- ${line}`).join("\n") || "";
 
-        // 2.4 Bug fixes
-        const fixesRaw = await vscode.window.showInputBox({
-          title: "Bug Fixes",
-          prompt:
-            "List bug fixes (one per line). Leave empty if there are no fixes.",
-          placeHolder: "Fix 1\nFix 2",
-          ignoreFocusOut: true,
-          value: "",
-        });
+        const collectList = async (
+          title: string,
+          prompt: string,
+          placeHolder: string
+        ): Promise<string[] | undefined> => {
+          const items: string[] = [];
+          while (true) {
+            const entry = await vscode.window.showInputBox({
+              title,
+              prompt,
+              placeHolder,
+              ignoreFocusOut: true,
+            });
 
-        // 2.5 Breaking changes
-        const breakingRaw = await vscode.window.showInputBox({
-          title: "Breaking Changes",
-          prompt:
-            "List breaking changes (one per line). Leave empty if there are none.",
-          placeHolder: "Breaking change 1",
-          ignoreFocusOut: true,
-          value: "",
-        });
+            if (entry === undefined) {
+              return undefined; // user cancelled
+            }
 
-        // 3. Convert multi-line input to Markdown bullets
-        const toBullets = (raw?: string) =>
-          raw
-            ?.split("\n")
-            .map((line) => line.trim())
-            .filter((line) => line.length > 0)
-            .map((line) => `- ${line}`)
-            .join("\n") || "";
+            const trimmed = entry.trim();
+            if (!trimmed) {
+              break; // empty string ends the list
+            }
+
+            items.push(trimmed);
+          }
+
+          return items;
+        };
+
+        const featuresList = await collectList(
+          "Features",
+          "Add a feature (leave blank to finish, ESC to cancel).",
+          "Feature description"
+        );
+        if (!featuresList) {
+          vscode.window.showWarningMessage(
+            "Release notes generation cancelled."
+          );
+          return;
+        }
+
+        const fixesList = await collectList(
+          "Bug Fixes",
+          "Add a fix (leave blank to finish, ESC to cancel).",
+          "Bug fix description"
+        );
+        if (!fixesList) {
+          vscode.window.showWarningMessage(
+            "Release notes generation cancelled."
+          );
+          return;
+        }
+
+        const breakingList = await collectList(
+          "Breaking Changes",
+          "Add a breaking change (leave blank to finish, ESC to cancel).",
+          "Breaking change description"
+        );
+        if (!breakingList) {
+          vscode.window.showWarningMessage(
+            "Release notes generation cancelled."
+          );
+          return;
+        }
 
         const escapeRegex = (value: string) =>
           value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-        const features = toBullets(featuresRaw);
-        const fixes = toBullets(fixesRaw);
-        const breaking = toBullets(breakingRaw);
+        const features = toBullets(featuresList);
+        const fixes = toBullets(fixesList);
+        const breaking = toBullets(breakingList);
 
         // 4. Build Markdown block
         const now = new Date();
@@ -128,22 +158,6 @@ export function activate(context: vscode.ExtensionContext) {
           block += `_No user-visible changes listed._\n\n`;
         }
 
-        const removeExistingVersionSection = (
-          content: string,
-          versionToRemove: string
-        ) => {
-          if (!content.trim()) {
-            return "";
-          }
-
-          const versionBlockPattern = new RegExp(
-            `^##\\s+v${escapeRegex(versionToRemove)}\\b[\\s\\S]*?(?=^##\\s+v\\S|\\Z)`,
-            "m"
-          );
-
-          return content.replace(versionBlockPattern, "").trim();
-        };
-
         // 5. Prepare to write RELEASE_NOTES.md
         const config = vscode.workspace.getConfiguration("releaseNotesGenerator");
 				const fileName = config.get<string>("fileName") || "RELEASE_NOTES.md";
@@ -158,16 +172,27 @@ export function activate(context: vscode.ExtensionContext) {
           existingContent = "";
         }
 
-        // 6. Merge new release at the top (dedupe same version)
+        // 6. Merge new release at the top (prevent duplicates)
         const normalizedExisting = existingContent.replace(/\r\n/g, "\n");
         const hasTitle = /^#\s*Release Notes/i.test(normalizedExisting);
         const body = hasTitle
           ? normalizedExisting.replace(/^#\s*Release Notes\s*/i, "").trim()
           : normalizedExisting.trim();
 
-        const bodyWithoutVersion = removeExistingVersionSection(body, version);
-        const combinedBody = bodyWithoutVersion
-          ? `${block}${bodyWithoutVersion.startsWith("\n") ? bodyWithoutVersion : `\n${bodyWithoutVersion}`}`
+        const versionExists = new RegExp(
+          `^##\\s+v${escapeRegex(version)}\\b`,
+          "m"
+        ).test(body);
+
+        if (versionExists) {
+          vscode.window.showErrorMessage(
+            `Release v${version} already exists. Use a new version number.`
+          );
+          return;
+        }
+
+        const combinedBody = body
+          ? `${block}${body.startsWith("\n") ? body : `\n${body}`}`
           : block;
 
         const newContent = `# Release Notes\n\n${combinedBody}`;
