@@ -3,7 +3,7 @@
   "displayName": "release-notes-generator",
   "publisher": "dawa-sherpa",
   "description": "Generate release notes markdown from prompts",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "engines": {
     "vscode": "^1.106.1"
   },
