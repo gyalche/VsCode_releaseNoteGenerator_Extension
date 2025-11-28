@@ -1,0 +1,23 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Release notes icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14468f" />
+      <stop offset="100%" stop-color="#1aa5b8" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffe185" />
+      <stop offset="100%" stop-color="#ffb347" />
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="28" fill="url(#bg)" />
+  <path d="M74 60h108c6.6 0 12 5.4 12 12v139l-50-30H74c-6.6 0-12-5.4-12-12V72c0-6.6 5.4-12 12-12z" fill="#f6f9ff"/>
+  <rect x="90" y="88" width="76" height="10" rx="5" fill="url(#accent)" />
+  <rect x="90" y="112" width="56" height="8" rx="4" fill="#dbe6ff" />
+  <rect x="90" y="134" width="76" height="8" rx="4" fill="#dbe6ff" />
+  <rect x="90" y="156" width="52" height="8" rx="4" fill="#dbe6ff" />
+  <circle cx="78" cy="116" r="6" fill="#1aa5b8" />
+  <circle cx="78" cy="138" r="6" fill="#1aa5b8" />
+  <circle cx="78" cy="160" r="6" fill="#1aa5b8" />
+  <path d="M166 182l28-28" stroke="#14468f" stroke-width="10" stroke-linecap="round" />
+  <path d="M164 188l-6 24 24-6 22-22c3.5-3.5 3.5-9.2 0-12.7l-7.3-7.3c-3.5-3.5-9.2-3.5-12.7 0L164 188z" fill="#ffb347" stroke="#cc7f1f" stroke-width="4" />
+</svg>

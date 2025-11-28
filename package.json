@@ -14,6 +14,7 @@
     "onCommand:release-notes-generator.generate"
   ],
   "main": "./dist/extension.js",
+  "icon": "media/icon.svg",
   "contributes": {
     "commands": [
       {
