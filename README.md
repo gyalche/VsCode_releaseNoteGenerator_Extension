@@ -1,71 +1,44 @@
-# release-notes-generator README
+# Release Notes Generator
 
-This is the README for your extension "release-notes-generator". After writing up a brief description, we recommend including the following sections.
+Visual Studio Code extension that prompts for release details and prepends a formatted entry to your release notes file.
 
 ## Features
+- Command Palette action `Release Notes: Generate` (`Cmd+Alt+R` / `Ctrl+Alt+R`) collects version, release type, features, fixes, and breaking changes.
+- Writes to `# Release Notes` in the configured file, creating it if missing and inserting new entries at the top.
+- Empty sections are skipped; if everything is empty, it records `_No user-visible changes listed._`.
+- Output file defaults to `RELEASE_NOTES.md` at the workspace root, overridable via settings.
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+## Usage
+1. Open a workspace folder.
+2. Run `Release Notes: Generate` from the Command Palette or the keyboard shortcut.
+3. Fill in the prompts; multi-line inputs become bullet lists.
+4. The extension opens the release notes file with the new entry added above existing content.
 
-For example if there is an image subfolder under your extension project workspace:
+### Output format
+```
+# Release Notes
 
-\!\[feature X\]\(images/feature-x.png\)
+## v1.2.3 - 2024-11-07
+**Type:** minor
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+### ✨ Features
+- Example feature
 
-## Requirements
+### 🐛 Fixes
+- Example fix
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+### ⚠️ Breaking Changes
+- Example breaking change
+```
+If no features, fixes, or breaking changes are provided, the body becomes `_No user-visible changes listed._`.
 
-## Extension Settings
+## Configuration
+- `releaseNotesGenerator.fileName`: File name (relative to the workspace root) where release notes are written. Defaults to `RELEASE_NOTES.md`.
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
-
-For example:
-
-This extension contributes the following settings:
-
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
-
-## Known Issues
-
-Calling out known issues can help limit users opening duplicate issues against your extension.
-
-## Release Notes
-
-Users appreciate release notes as you update your extension.
-
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+## Development
+- Build: `npm run compile`
+- Watch: `npm run watch`
+- Lint: `npm run lint`
+- Tests (compile): `npm run compile-tests`
+- Package: `npm run package`
+- VS Code extension package: `NODE_OPTIONS='' vsce package --no-yarn`
