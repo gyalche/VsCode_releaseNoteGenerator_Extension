@@ -93,6 +93,9 @@ export function activate(context: vscode.ExtensionContext) {
             .map((line) => `- ${line}`)
             .join("\n") || "";
 
+        const escapeRegex = (value: string) =>
+          value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
         const features = toBullets(featuresRaw);
         const fixes = toBullets(fixesRaw);
         const breaking = toBullets(breakingRaw);
@@ -125,6 +128,22 @@ export function activate(context: vscode.ExtensionContext) {
           block += `_No user-visible changes listed._\n\n`;
         }
 
+        const removeExistingVersionSection = (
+          content: string,
+          versionToRemove: string
+        ) => {
+          if (!content.trim()) {
+            return "";
+          }
+
+          const versionBlockPattern = new RegExp(
+            `^##\\s+v${escapeRegex(versionToRemove)}\\b[\\s\\S]*?(?=^##\\s+v\\S|\\Z)`,
+            "m"
+          );
+
+          return content.replace(versionBlockPattern, "").trim();
+        };
+
         // 5. Prepare to write RELEASE_NOTES.md
         const config = vscode.workspace.getConfiguration("releaseNotesGenerator");
 				const fileName = config.get<string>("fileName") || "RELEASE_NOTES.md";
@@ -139,26 +158,19 @@ export function activate(context: vscode.ExtensionContext) {
           existingContent = "";
         }
 
-        // 6. Merge new release at the top
-        let newContent: string;
+        // 6. Merge new release at the top (dedupe same version)
+        const normalizedExisting = existingContent.replace(/\r\n/g, "\n");
+        const hasTitle = /^#\s*Release Notes/i.test(normalizedExisting);
+        const body = hasTitle
+          ? normalizedExisting.replace(/^#\s*Release Notes\s*/i, "").trim()
+          : normalizedExisting.trim();
 
-        if (!existingContent) {
-          // File didn't exist or was empty
-          newContent = `# Release Notes\n\n${block}`;
-        } else {
-          // File exists, ensure it starts with "# Release Notes"
-          if (/^#\s*Release Notes/i.test(existingContent)) {
-            // Insert block after the title line
-            const withoutTitle = existingContent.replace(
-              /^#\s*Release Notes\s*/i,
-              ""
-            );
-            newContent = `# Release Notes\n\n${block}${withoutTitle.trim() ? withoutTitle : ""}`;
-          } else {
-            // If file has some other content, just prepend
-            newContent = `# Release Notes\n\n${block}${existingContent}`;
-          }
-        }
+        const bodyWithoutVersion = removeExistingVersionSection(body, version);
+        const combinedBody = bodyWithoutVersion
+          ? `${block}${bodyWithoutVersion.startsWith("\n") ? bodyWithoutVersion : `\n${bodyWithoutVersion}`}`
+          : block;
+
+        const newContent = `# Release Notes\n\n${combinedBody}`;
 
         // 7. Write to the file
         await fs.writeFile(filePath, newContent, "utf8");
